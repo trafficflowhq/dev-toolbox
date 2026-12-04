@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const require = createRequire( import.meta.url );
@@ -9,10 +9,7 @@ function packageDir( name ) {
 	let dir = dirname( require.resolve( name ) );
 	while ( dir !== dirname( dir ) ) {
 		const file = join( dir, 'package.json' );
-		if (
-			existsSync( file ) &&
-			JSON.parse( readFileSync( file, 'utf8' ) ).name === name
-		) {
+		if ( existsSync( file ) && basename( dir ) === name ) {
 			return dir;
 		}
 		dir = dirname( dir );
