@@ -1,1 +1,1 @@
-module.exports = require( '@trafficflowhq/dev-toolbox/stylelint' );
+module.exports = require( '@trafficflowhq/trafficflow-dev-toolbox/stylelint' );

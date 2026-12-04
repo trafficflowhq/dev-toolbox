@@ -8,7 +8,7 @@
 		"test:js": "vitest run"
 	},
 	"devDependencies": {
-		"@trafficflowhq/dev-toolbox": "file:../.."
+		"@trafficflowhq/trafficflow-dev-toolbox": "file:../.."
 	},
 	"packageManager": "pnpm@10.29.2"
 }

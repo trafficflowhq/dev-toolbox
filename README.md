@@ -1,4 +1,4 @@
-# Dev Toolbox
+# TrafficFlow Dev Toolbox
 
 Shared lint rules, test setup and GitHub workflows for TrafficFlow WordPress plugins. Every plugin repo uses this toolbox, so all plugins are checked the same way and no repo keeps its own copy of the rules.
 
@@ -10,9 +10,9 @@ Licence: GPL-2.0-or-later. See [LICENSE](LICENSE).
 | --- | --- | --- |
 | PHPCS standard `TrafficFlow` (WordPress-Extra, WordPress-Docs, PHP 7.4+ compatibility) | [TrafficFlow/ruleset.xml](TrafficFlow/ruleset.xml) | `<rule ref="TrafficFlow"/>` in `phpcs.xml.dist` |
 | PHPStan base (level 5, WordPress extension) | [phpstan/base.neon](phpstan/base.neon) | `includes:` in `phpstan.neon.dist` |
-| Pest with Brain Monkey | [src/UnitTestCase.php](src/UnitTestCase.php), [src/bootstrap-unit.php](src/bootstrap-unit.php) | `uses( UnitTestCase::class )` in `tests/Pest.php` |
+| Pest, without WordPress | [src/bootstrap-unit.php](src/bootstrap-unit.php) | `require` in `tests/bootstrap.php`; the plugin stubs the WordPress functions it calls in `tests/wp-stubs.php` |
 | ESLint, Prettier, Stylelint (WordPress configs) | [eslint.config.mjs](eslint.config.mjs), [prettier.config.cjs](prettier.config.cjs), [stylelint.config.cjs](stylelint.config.cjs) | one-line config files that re-export these |
-| Workflows: lint, test, release | [.github/workflows/](.github/workflows/) | `uses: trafficflowhq/dev-toolbox/.github/workflows/<name>.yml@v1.0.1` |
+| Workflows: lint, test, release | [.github/workflows/](.github/workflows/) | `uses: trafficflowhq/trafficflow-dev-toolbox/.github/workflows/<name>.yml@v2.0.0` |
 
 Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin lists only the toolbox as its dev dependency.
 
@@ -25,10 +25,10 @@ Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin
     ```json
     {
         "repositories": [
-            { "type": "vcs", "url": "https://github.com/trafficflowhq/dev-toolbox" }
+            { "type": "vcs", "url": "https://github.com/trafficflowhq/trafficflow-dev-toolbox" }
         ],
         "require-dev": {
-            "trafficflowhq/dev-toolbox": "1.0.1"
+            "trafficflowhq/trafficflow-dev-toolbox": "2.0.0"
         },
         "config": {
             "allow-plugins": {
@@ -52,14 +52,14 @@ Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin
 2. Add it to `package.json`, if the plugin has JavaScript or CSS:
 
     ```bash
-    pnpm add -D github:trafficflowhq/dev-toolbox#v1.0.1
+    pnpm add -D github:trafficflowhq/trafficflow-dev-toolbox#v2.0.0
     ```
 
     Then add the scripts `lint:js` (`eslint .`), `lint:css` (`stylelint "assets/**/*.css"`) and `test:js` (`vitest run`), as in the fixture plugin.
 
     `platform` keeps the lock file on PHP 8.3, the version CI and the self-hosted runner use, even when your own computer runs a newer PHP.
 
-3. Copy these files from [tests/fixture-plugin/](tests/fixture-plugin/) and change the plugin name, text domain and prefix: `phpcs.xml.dist`, `phpstan.neon.dist`, `phpunit.xml.dist`, `tests/bootstrap.php`, `tests/Pest.php`, `eslint.config.mjs`, `stylelint.config.cjs`, `prettier.config.cjs`, `.distignore`.
+3. Copy these files from [tests/fixture-plugin/](tests/fixture-plugin/) and change the plugin name, text domain and prefix: `phpcs.xml.dist`, `phpstan.neon.dist`, `phpunit.xml.dist`, `tests/bootstrap.php`, `tests/wp-stubs.php`, `eslint.config.mjs`, `stylelint.config.cjs`, `prettier.config.cjs`, `.distignore`.
 
 4. Add `.github/workflows/ci.yml`:
 
@@ -71,9 +71,9 @@ Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin
         branches: [trunk]
     jobs:
       lint:
-        uses: trafficflowhq/dev-toolbox/.github/workflows/lint.yml@v1.0.1
+        uses: trafficflowhq/trafficflow-dev-toolbox/.github/workflows/lint.yml@v2.0.0
       test:
-        uses: trafficflowhq/dev-toolbox/.github/workflows/test.yml@v1.0.1
+        uses: trafficflowhq/trafficflow-dev-toolbox/.github/workflows/test.yml@v2.0.0
     ```
 
 5. Add `.github/workflows/release.yml`:
@@ -85,16 +85,17 @@ Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin
         tags: ['v*']
     jobs:
       release:
-        uses: trafficflowhq/dev-toolbox/.github/workflows/release.yml@v1.0.1
+        uses: trafficflowhq/trafficflow-dev-toolbox/.github/workflows/release.yml@v2.0.0
         permissions:
           contents: write
         with:
-          slug: dynamic-pricing-addon
-          main-file: dynamic-pricing-addon.php
+          slug: trafficflow-dynamic-pricing-addon
+          main-file: trafficflow-dynamic-pricing-addon.php
     ```
 
 ## Rules for every plugin
 
+- Repo, folder, main file, text domain and zip share one name with the prefix `trafficflow-`, like every TrafficFlow repo, for example `trafficflow-redirects`. The title in the header starts with «TrafficFlow», for example «TrafficFlow Redirects». A plain name such as `redirects` can clash with a plugin on wordpress.org.
 - The header has `License: GPL-2.0-or-later` and `Update URI: false`. The release workflow fails without the licence line.
 - The version in the header and the tag match: `Version: 1.3.0` is released with the tag `v1.3.0`.
 - `.distignore` lists everything that does not belong in the zip: tests, configs, `vendor/` (unless the plugin needs runtime Composer packages), `node_modules/`.
@@ -107,6 +108,10 @@ Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin
     ```
 
     Public repos stay on `ubuntu-latest`: a pull request from a fork must never run on our own machine.
+
+## Write unit tests
+
+Unit tests run without WordPress. Each plugin defines the WordPress functions its code calls as plain functions in `tests/wp-stubs.php`, the same way kingnature and Lenn & Lucy do. A test that needs a different value sets it in `$GLOBALS` and the stub reads it there; reset those globals in `afterEach`. Keep the stubs minimal: what needs real WordPress belongs in an integration test.
 
 ## Run the checks locally
 

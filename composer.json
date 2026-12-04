@@ -1,5 +1,5 @@
 {
-	"name": "trafficflowhq/dev-toolbox",
+	"name": "trafficflowhq/trafficflow-dev-toolbox",
 	"description": "Shared lint rules, test setup and GitHub workflows for TrafficFlow WordPress plugins.",
 	"type": "phpcodesniffer-standard",
 	"license": "GPL-2.0-or-later",
@@ -11,7 +11,6 @@
 	],
 	"require": {
 		"php": ">=8.2",
-		"brain/monkey": "^2.6",
 		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
 		"pestphp/pest": "^3.0",
 		"phpcompatibility/phpcompatibility-wp": "^2.1",
@@ -21,11 +20,6 @@
 		"squizlabs/php_codesniffer": "^3.10",
 		"szepeviktor/phpstan-wordpress": "^2.0",
 		"wp-coding-standards/wpcs": "^3.1"
-	},
-	"autoload": {
-		"psr-4": {
-			"TrafficFlow\\DevToolbox\\": "src/"
-		}
 	},
 	"config": {
 		"allow-plugins": {
