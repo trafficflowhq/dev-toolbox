@@ -1,16 +1,13 @@
-import { createRequire } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
-
-const require = createRequire( import.meta.url );
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 function packageDir( name ) {
-	let dir = dirname( require.resolve( name ) );
+	let dir = dirname( fileURLToPath( import.meta.url ) );
 	while ( dir !== dirname( dir ) ) {
-		const file = join( dir, 'package.json' );
-		if ( existsSync( file ) && basename( dir ) === name ) {
-			return dir;
+		const candidate = join( dir, 'node_modules', name );
+		if ( existsSync( join( candidate, 'package.json' ) ) ) {
+			return candidate;
 		}
 		dir = dirname( dir );
 	}
