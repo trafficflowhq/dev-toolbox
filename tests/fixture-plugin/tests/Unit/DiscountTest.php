@@ -2,14 +2,6 @@
 
 declare( strict_types=1 );
 
-use Brain\Monkey\Functions;
-
-beforeEach(
-	function () {
-		require_once dirname( __DIR__, 2 ) . '/includes/discount.php';
-	}
-);
-
 it(
 	'applies a percentage discount',
 	function () {
@@ -28,8 +20,6 @@ it(
 it(
 	'labels the saving',
 	function () {
-		Functions\when( 'number_format_i18n' )->returnArg();
-
 		expect( fixture_plugin_saving_label( 10 ) )->toBe( 'Save 10 %' );
 	}
 );

@@ -39,4 +39,10 @@
 	<rule ref="Squiz.Commenting.FileComment">
 		<exclude-pattern>*/tests/*</exclude-pattern>
 	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<exclude-pattern>*/tests/wp-stubs.php</exclude-pattern>
+	</rule>
+	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter">
+		<exclude-pattern>*/tests/wp-stubs.php</exclude-pattern>
+	</rule>
 </ruleset>
