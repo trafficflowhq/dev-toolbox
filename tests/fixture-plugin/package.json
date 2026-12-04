@@ -1,0 +1,14 @@
+{
+	"name": "fixture-plugin",
+	"private": true,
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"lint:js": "eslint .",
+		"lint:css": "stylelint \"assets/**/*.css\"",
+		"test:js": "vitest run"
+	},
+	"devDependencies": {
+		"@trafficflowhq/dev-toolbox": "file:../.."
+	},
+	"packageManager": "pnpm@10.29.2"
+}

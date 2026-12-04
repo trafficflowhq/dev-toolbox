@@ -1,0 +1,16 @@
+/.git
+/.github
+/node_modules
+/vendor
+/tests
+/.distignore
+/phpcs.xml.dist
+/phpstan.neon.dist
+/phpunit.xml.dist
+/composer.json
+/composer.lock
+/package.json
+/pnpm-lock.yaml
+/eslint.config.mjs
+/stylelint.config.cjs
+/prettier.config.cjs

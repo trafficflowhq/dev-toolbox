@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<ruleset name="Fixture Plugin">
+	<file>.</file>
+
+	<rule ref="TrafficFlow"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="fixture-plugin"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="fixture_plugin"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

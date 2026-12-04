@@ -1,0 +1,89 @@
+name: Lint
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: Runner labels as JSON, for example '"ubuntu-latest"' or '["self-hosted","linux","pve0"]'.
+        type: string
+        default: '"ubuntu-latest"'
+      setup-php:
+        description: Install PHP with setup-php. Turn off on runners that already have the right PHP.
+        type: boolean
+        default: true
+      php-version:
+        type: string
+        default: '8.3'
+      node-version:
+        type: string
+        default: '22'
+      working-directory:
+        description: Folder of the plugin inside the repo.
+        type: string
+        default: '.'
+      frozen-lockfile:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - if: inputs.setup-php
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.php-version }}
+          tools: composer
+          coverage: none
+
+      - name: Composer install
+        run: composer install --no-interaction --no-progress
+
+      - name: PHPCS
+        run: composer lint:php
+
+      - name: PHPStan
+        run: |
+          if composer config scripts.phpstan >/dev/null 2>&1; then
+            composer phpstan -- --no-progress
+          else
+            echo "No phpstan script in composer.json: skipped."
+          fi
+
+      - name: Check for package.json
+        id: node
+        run: |
+          if [ -f package.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.node.outputs.present
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ${{ inputs.working-directory }}/package.json
+
+      - if: steps.node.outputs.present
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - if: steps.node.outputs.present
+        name: pnpm install
+        run: pnpm install ${{ inputs.frozen-lockfile && '--frozen-lockfile' || '--no-frozen-lockfile' }}
+
+      - if: steps.node.outputs.present
+        name: ESLint
+        run: pnpm run --if-present lint:js
+
+      - if: steps.node.outputs.present
+        name: Stylelint
+        run: pnpm run --if-present lint:css
