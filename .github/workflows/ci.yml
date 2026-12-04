@@ -70,7 +70,7 @@ jobs:
         env:
           REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          node -e 'const f="package.json",p=require("./"+f);p.devDependencies["@trafficflowhq/dev-toolbox"]="github:trafficflowhq/dev-toolbox#"+process.env.REF;require("fs").writeFileSync(f,JSON.stringify(p,null,"\t"))'
+          node -e 'const f="package.json",p=require("./"+f);p.devDependencies["@trafficflowhq/trafficflow-dev-toolbox"]="github:trafficflowhq/trafficflow-dev-toolbox#"+process.env.REF;require("fs").writeFileSync(f,JSON.stringify(p,null,"\t"))'
           pnpm install --no-frozen-lockfile
       - name: ESLint, Stylelint, Vitest, Prettier
         working-directory: tests/fixture-plugin

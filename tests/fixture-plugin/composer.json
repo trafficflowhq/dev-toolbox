@@ -13,7 +13,7 @@
 		}
 	],
 	"require-dev": {
-		"trafficflowhq/dev-toolbox": "*@dev"
+		"trafficflowhq/trafficflow-dev-toolbox": "*@dev"
 	},
 	"config": {
 		"allow-plugins": {
