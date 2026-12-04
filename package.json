@@ -1,6 +1,6 @@
 {
 	"name": "@trafficflowhq/dev-toolbox",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Shared lint rules, test setup and GitHub workflows for TrafficFlow WordPress plugins.",
 	"license": "GPL-2.0-or-later",
 	"type": "module",
@@ -10,6 +10,7 @@
 		"./stylelint": "./stylelint.config.cjs"
 	},
 	"files": [
+		"bin",
 		"eslint.config.mjs",
 		"prettier.config.cjs",
 		"stylelint.config.cjs"
@@ -24,5 +25,11 @@
 		"stylelint": "16.23.0",
 		"vitest": "5.0.5"
 	},
-	"packageManager": "pnpm@10.29.2"
+	"packageManager": "pnpm@10.29.2",
+	"bin": {
+		"eslint": "bin/eslint.mjs",
+		"prettier": "bin/prettier.mjs",
+		"stylelint": "bin/stylelint.mjs",
+		"vitest": "bin/vitest.mjs"
+	}
 }
