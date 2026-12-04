@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       slug:
-        description: Plugin folder and zip name, for example dynamic-pricing-addon.
+        description: Plugin folder and zip name, for example trafficflow-dynamic-pricing-addon.
         type: string
         required: true
       main-file:

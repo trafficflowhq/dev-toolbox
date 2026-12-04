@@ -89,12 +89,13 @@ Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin
         permissions:
           contents: write
         with:
-          slug: dynamic-pricing-addon
-          main-file: dynamic-pricing-addon.php
+          slug: trafficflow-dynamic-pricing-addon
+          main-file: trafficflow-dynamic-pricing-addon.php
     ```
 
 ## Rules for every plugin
 
+- Repo, folder, main file, text domain and zip share one name with the prefix `trafficflow-`, for example `trafficflow-redirects`. The title in the header starts with «TrafficFlow», for example «TrafficFlow Redirects». A plain name such as `redirects` can clash with a plugin on wordpress.org.
 - The header has `License: GPL-2.0-or-later` and `Update URI: false`. The release workflow fails without the licence line.
 - The version in the header and the tag match: `Version: 1.3.0` is released with the tag `v1.3.0`.
 - `.distignore` lists everything that does not belong in the zip: tests, configs, `vendor/` (unless the plugin needs runtime Composer packages), `node_modules/`.
