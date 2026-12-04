@@ -35,6 +35,9 @@ Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin
                 "dealerdirect/phpcodesniffer-composer-installer": true,
                 "pestphp/pest-plugin": true,
                 "phpstan/extension-installer": true
+            },
+            "platform": {
+                "php": "8.3"
             }
         },
         "scripts": {
@@ -53,6 +56,8 @@ Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin
     ```
 
     Then add the scripts `lint:js` (`eslint .`), `lint:css` (`stylelint "assets/**/*.css"`) and `test:js` (`vitest run`), as in the fixture plugin.
+
+    `platform` keeps the lock file on PHP 8.3, the version CI and the self-hosted runner use, even when your own computer runs a newer PHP.
 
 3. Copy these files from [tests/fixture-plugin/](tests/fixture-plugin/) and change the plugin name, text domain and prefix: `phpcs.xml.dist`, `phpstan.neon.dist`, `phpunit.xml.dist`, `tests/bootstrap.php`, `tests/Pest.php`, `eslint.config.mjs`, `stylelint.config.cjs`, `prettier.config.cjs`, `.distignore`.
 

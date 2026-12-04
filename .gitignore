@@ -7,3 +7,4 @@
 .phpcs.cache
 *.zip
 /dist/
+/composer.lock
