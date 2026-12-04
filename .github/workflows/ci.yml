@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [trunk]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  toolbox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --no-interaction --no-progress
+      - name: PHPCS on src
+        run: vendor/bin/phpcs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: ESLint on the shared configs
+        run: pnpm exec eslint eslint.config.mjs prettier.config.cjs stylelint.config.cjs
+
+  lint:
+    uses: ./.github/workflows/lint.yml
+    with:
+      working-directory: tests/fixture-plugin
+      frozen-lockfile: false
+
+  test:
+    uses: ./.github/workflows/test.yml
+    with:
+      working-directory: tests/fixture-plugin
+      frozen-lockfile: false
+
+  release:
+    uses: ./.github/workflows/release.yml
+    permissions:
+      contents: write
+    with:
+      slug: fixture-plugin
+      main-file: fixture-plugin.php
+      working-directory: tests/fixture-plugin
+      dry-run: true

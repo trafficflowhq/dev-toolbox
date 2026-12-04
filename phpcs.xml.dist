@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<ruleset name="Dev Toolbox">
+	<file>src</file>
+
+	<rule ref="TrafficFlow"/>
+
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>src/*</exclude-pattern>
+	</rule>
+</ruleset>

@@ -1,5 +1,149 @@
 # Dev Toolbox
 
-Shared lint rules, test setup and GitHub workflows (lint, test, release) for TrafficFlow WordPress plugins.
+Shared lint rules, test setup and GitHub workflows for TrafficFlow WordPress plugins. Every plugin repo uses this toolbox, so all plugins are checked the same way and no repo keeps its own copy of the rules.
 
 Licence: GPL-2.0-or-later. See [LICENSE](LICENSE).
+
+## What is inside
+
+| Part | Where | Used by the plugin as |
+| --- | --- | --- |
+| PHPCS standard `TrafficFlow` (WordPress-Extra, WordPress-Docs, PHP 7.4+ compatibility) | [TrafficFlow/ruleset.xml](TrafficFlow/ruleset.xml) | `<rule ref="TrafficFlow"/>` in `phpcs.xml.dist` |
+| PHPStan base (level 5, WordPress extension) | [phpstan/base.neon](phpstan/base.neon) | `includes:` in `phpstan.neon.dist` |
+| Pest with Brain Monkey | [src/UnitTestCase.php](src/UnitTestCase.php), [src/bootstrap-unit.php](src/bootstrap-unit.php) | `uses( UnitTestCase::class )` in `tests/Pest.php` |
+| ESLint, Prettier, Stylelint (WordPress configs) | [eslint.config.mjs](eslint.config.mjs), [prettier.config.cjs](prettier.config.cjs), [stylelint.config.cjs](stylelint.config.cjs) | one-line config files that re-export these |
+| Workflows: lint, test, release | [.github/workflows/](.github/workflows/) | `uses: trafficflowhq/dev-toolbox/.github/workflows/<name>.yml@v1` |
+
+Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin lists only the toolbox as its dev dependency.
+
+[tests/fixture-plugin/](tests/fixture-plugin/) is a complete example plugin. CI runs every workflow on it, so it always shows a setup that works. Copy its files when you add the toolbox to a plugin.
+
+## Add the toolbox to a plugin
+
+1. Add the toolbox to `composer.json`:
+
+    ```json
+    {
+        "repositories": [
+            { "type": "vcs", "url": "https://github.com/trafficflowhq/dev-toolbox" }
+        ],
+        "require-dev": {
+            "trafficflowhq/dev-toolbox": "^1.0"
+        },
+        "config": {
+            "allow-plugins": {
+                "dealerdirect/phpcodesniffer-composer-installer": true,
+                "pestphp/pest-plugin": true,
+                "phpstan/extension-installer": true
+            },
+            "platform": {
+                "php": "8.3"
+            }
+        },
+        "scripts": {
+            "lint:php": "phpcs",
+            "phpcbf": "phpcbf",
+            "phpstan": "phpstan analyse --memory-limit=1G",
+            "test:php": "pest"
+        }
+    }
+    ```
+
+2. Add it to `package.json`, if the plugin has JavaScript or CSS:
+
+    ```bash
+    pnpm add -D github:trafficflowhq/dev-toolbox#v1.0.0
+    ```
+
+    Then add the scripts `lint:js` (`eslint .`), `lint:css` (`stylelint "assets/**/*.css"`) and `test:js` (`vitest run`), as in the fixture plugin.
+
+    `platform` keeps the lock file on PHP 8.3, the version CI and the self-hosted runner use, even when your own computer runs a newer PHP.
+
+3. Copy these files from [tests/fixture-plugin/](tests/fixture-plugin/) and change the plugin name, text domain and prefix: `phpcs.xml.dist`, `phpstan.neon.dist`, `phpunit.xml.dist`, `tests/bootstrap.php`, `tests/Pest.php`, `eslint.config.mjs`, `stylelint.config.cjs`, `prettier.config.cjs`, `.distignore`.
+
+4. Add `.github/workflows/ci.yml`:
+
+    ```yaml
+    name: CI
+    on:
+      pull_request:
+      push:
+        branches: [trunk]
+    jobs:
+      lint:
+        uses: trafficflowhq/dev-toolbox/.github/workflows/lint.yml@v1
+      test:
+        uses: trafficflowhq/dev-toolbox/.github/workflows/test.yml@v1
+    ```
+
+5. Add `.github/workflows/release.yml`:
+
+    ```yaml
+    name: Release
+    on:
+      push:
+        tags: ['v*']
+    jobs:
+      release:
+        uses: trafficflowhq/dev-toolbox/.github/workflows/release.yml@v1
+        permissions:
+          contents: write
+        with:
+          slug: dynamic-pricing-addon
+          main-file: dynamic-pricing-addon.php
+    ```
+
+## Rules for every plugin
+
+- The header has `License: GPL-2.0-or-later` and `Update URI: false`. The release workflow fails without the licence line.
+- The version in the header and the tag match: `Version: 1.3.0` is released with the tag `v1.3.0`.
+- `.distignore` lists everything that does not belong in the zip: tests, configs, `vendor/` (unless the plugin needs runtime Composer packages), `node_modules/`.
+- A private plugin may run its jobs on the self-hosted runner:
+
+    ```yaml
+    with:
+      runs-on: '["self-hosted","linux","pve0"]'
+      setup-php: false
+    ```
+
+    Public repos stay on `ubuntu-latest`: a pull request from a fork must never run on our own machine.
+
+## Run the checks locally
+
+```bash
+composer lint:php
+```
+
+```bash
+composer phpstan
+```
+
+```bash
+composer test:php
+```
+
+```bash
+pnpm lint:js
+```
+
+```bash
+pnpm lint:css
+```
+
+```bash
+pnpm test:js
+```
+
+## Change the toolbox
+
+Every change goes through a PR here; CI runs all three workflows on the fixture plugin. A release is a tag: `v1.2.0` for a new rule or option, `v2.0.0` when plugins must change their setup. After each release, move the major tag so plugins on `@v1` get it:
+
+```bash
+git tag -f v1 v1.2.0
+```
+
+```bash
+git push -f origin v1
+```
+
+A new lint rule can make the checks of every plugin fail. Before such a release, run the new rule on each plugin and fix its findings there first.

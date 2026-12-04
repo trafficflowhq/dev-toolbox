@@ -1,0 +1,7 @@
+includes:
+	- vendor/trafficflowhq/dev-toolbox/phpstan/base.neon
+
+parameters:
+	paths:
+		- fixture-plugin.php
+		- includes

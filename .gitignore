@@ -1,0 +1,10 @@
+/vendor/
+/node_modules/
+/tests/fixture-plugin/vendor/
+/tests/fixture-plugin/node_modules/
+/tests/fixture-plugin/composer.lock
+/tests/fixture-plugin/pnpm-lock.yaml
+.phpcs.cache
+*.zip
+/dist/
+/composer.lock
