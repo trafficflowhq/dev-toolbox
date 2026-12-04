@@ -12,7 +12,7 @@ Licence: GPL-2.0-or-later. See [LICENSE](LICENSE).
 | PHPStan base (level 5, WordPress extension) | [phpstan/base.neon](phpstan/base.neon) | `includes:` in `phpstan.neon.dist` |
 | Pest with Brain Monkey | [src/UnitTestCase.php](src/UnitTestCase.php), [src/bootstrap-unit.php](src/bootstrap-unit.php) | `uses( UnitTestCase::class )` in `tests/Pest.php` |
 | ESLint, Prettier, Stylelint (WordPress configs) | [eslint.config.mjs](eslint.config.mjs), [prettier.config.cjs](prettier.config.cjs), [stylelint.config.cjs](stylelint.config.cjs) | one-line config files that re-export these |
-| Workflows: lint, test, release | [.github/workflows/](.github/workflows/) | `uses: trafficflowhq/dev-toolbox/.github/workflows/<name>.yml@v1` |
+| Workflows: lint, test, release | [.github/workflows/](.github/workflows/) | `uses: trafficflowhq/dev-toolbox/.github/workflows/<name>.yml@v1.0.1` |
 
 Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin lists only the toolbox as its dev dependency.
 
@@ -28,7 +28,7 @@ Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin
             { "type": "vcs", "url": "https://github.com/trafficflowhq/dev-toolbox" }
         ],
         "require-dev": {
-            "trafficflowhq/dev-toolbox": "^1.0"
+            "trafficflowhq/dev-toolbox": "1.0.1"
         },
         "config": {
             "allow-plugins": {
@@ -52,7 +52,7 @@ Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin
 2. Add it to `package.json`, if the plugin has JavaScript or CSS:
 
     ```bash
-    pnpm add -D github:trafficflowhq/dev-toolbox#v1.0.0
+    pnpm add -D github:trafficflowhq/dev-toolbox#v1.0.1
     ```
 
     Then add the scripts `lint:js` (`eslint .`), `lint:css` (`stylelint "assets/**/*.css"`) and `test:js` (`vitest run`), as in the fixture plugin.
@@ -71,9 +71,9 @@ Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin
         branches: [trunk]
     jobs:
       lint:
-        uses: trafficflowhq/dev-toolbox/.github/workflows/lint.yml@v1
+        uses: trafficflowhq/dev-toolbox/.github/workflows/lint.yml@v1.0.1
       test:
-        uses: trafficflowhq/dev-toolbox/.github/workflows/test.yml@v1
+        uses: trafficflowhq/dev-toolbox/.github/workflows/test.yml@v1.0.1
     ```
 
 5. Add `.github/workflows/release.yml`:
@@ -85,7 +85,7 @@ Composer installs all PHP tools and pnpm installs all JavaScript tools: a plugin
         tags: ['v*']
     jobs:
       release:
-        uses: trafficflowhq/dev-toolbox/.github/workflows/release.yml@v1
+        uses: trafficflowhq/dev-toolbox/.github/workflows/release.yml@v1.0.1
         permissions:
           contents: write
         with:
@@ -136,14 +136,6 @@ pnpm test:js
 
 ## Change the toolbox
 
-Every change goes through a PR here; CI runs all three workflows on the fixture plugin. A release is a tag: `v1.2.0` for a new rule or option, `v2.0.0` when plugins must change their setup. After each release, move the major tag so plugins on `@v1` get it:
-
-```bash
-git tag -f v1 v1.2.0
-```
-
-```bash
-git push -f origin v1
-```
+Every change goes through a PR here; CI runs all three workflows on the fixture plugin and installs the toolbox from GitHub the way a plugin does. A release is a tag with the full version: `v1.0.2` for a fix, `v1.1.0` for a new rule or option, `v2.0.0` when plugins must change their setup. Plugins always pin the full version, in `composer.json`, `package.json` and the workflow `uses:` lines, and move to a new release in their own PR.
 
 A new lint rule can make the checks of every plugin fail. Before such a release, run the new rule on each plugin and fix its findings there first.

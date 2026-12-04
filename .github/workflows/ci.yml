@@ -56,3 +56,26 @@ jobs:
       main-file: fixture-plugin.php
       working-directory: tests/fixture-plugin
       dry-run: true
+
+  github-install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the toolbox from GitHub, as a plugin does
+        working-directory: tests/fixture-plugin
+        env:
+          REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          node -e 'const f="package.json",p=require("./"+f);p.devDependencies["@trafficflowhq/dev-toolbox"]="github:trafficflowhq/dev-toolbox#"+process.env.REF;require("fs").writeFileSync(f,JSON.stringify(p,null,"\t"))'
+          pnpm install --no-frozen-lockfile
+      - name: ESLint, Stylelint, Vitest, Prettier
+        working-directory: tests/fixture-plugin
+        run: |
+          pnpm lint:js
+          pnpm lint:css
+          pnpm test:js
+          pnpm exec prettier --check assets
